@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moomin Official Fan Shop</title>
+    <style>
+        :root {
+            --moomin-blue: #7abcc2;
+            --moomin-dark: #5fa4aa;
+            --text-dark: #2c3e50;
+            --bg-light: #f4f7f6;
+            --error: #881f13;
+            --success: #1eddc4;
+            --edit-orange: #978362;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        header {
+            background: white; padding: 15px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .home-page {
+            height: 80vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('https://flomaster.top/uploads/posts/2022-12/1672474690_flomaster-club-p-illyustratsii-mumi-trolli-oboi-13.jpg'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .home-page h1 { font-size: 3.5rem; margin-bottom: 10px; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+        .home-page p { font-size: 1.2rem; max-width: 600px; margin-bottom: 30px; line-height: 1.6; }
+        
+        .btn-shop-now {
+            background: var(--moomin-blue);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            border: 2px solid white;
+        }
+        .btn-shop-now:hover { background: white; color: var(--moomin-blue); }
+
+        .filter-bar {
+            background: #fff; padding: 25px 5%;
+            display: flex; gap: 30px; flex-wrap: wrap;
+            border-bottom: 1px solid #eee; align-items: center;
+            justify-content: center;
+        }
+
+        .filter-group { display: flex; align-items: center; gap: 12px; min-width: 260px; }
+        .price-display { display: inline-block; width: 80px; font-weight: bold; color: var(--moomin-blue); }
+        input[type="range"] { cursor: pointer; accent-color: var(--moomin-blue); width: 150px; }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+
+        .product-card {
+            background: white; border-radius: 15px; padding: 20px;
+            text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        .category-tag { font-size: 10px; text-transform: uppercase; color: #999; margin-bottom: 8px; font-weight: bold; }
+        .product-card img { width: 100%; height: 200px; object-fit: contain; border-radius: 10px; }
+        .product-card h4 { margin: 15px 0 10px; font-size: 14px; height: 40px; overflow: hidden; }
+
+        .btn-action { padding: 10px; border-radius: 20px; width: 100%; border: none; cursor: pointer; font-weight: bold; margin-top: 8px; transition: 0.2s; }
+
+        .admin-controls {
+            display: none; background: white; padding: 20px; border-radius: 15px;
+            margin-bottom: 30px; border: 2px dashed var(--moomin-blue); gap: 10px; flex-wrap: wrap;
+        }
+        .edit-input { width: 100%; padding: 5px; margin-bottom: 5px; border: 1px solid var(--moomin-blue); border-radius: 4px; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px);
+        }
+        .auth-card { background: white; padding: 40px; border-radius: 20px; width: 320px; text-align: center; }
+        .cart-box {
+            position: fixed; bottom: 20px; right: 20px;
+            background: white; padding: 20px; border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15); width: 300px; display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 24px; font-weight: bold; color: var(--moomin-blue);">MOOMIN Valley™</div>
+    <div id="headerAuth">
+        <button onclick="toggleModal(true)" style="background:var(--moomin-blue); color:white; border:none; padding:10px 25px; border-radius:25px; cursor:pointer; font-weight:bold;">Войти</button>
+    </div>
+</header>
+
+<section class="home-page">
+    <h1>Добро пожаловать в Долину</h1>
+    <p>Откройте для себя официальную коллекцию Муми-троллей: от уютных кружек до редких коллекционных изданий книг.</p>
+    <a href="#shop" class="btn-shop-now">К покупкам</a>
+</section>
+
+<div id="shop">
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>Категория:</label>
+            <select id="catFilter" onchange="render()">
+                <option value="all">Все товары</option>
+                <option value="Еда">🍬 Еда</option>
+                <option value="Кружки">☕ Кружки</option>
+                <option value="Мерч">✨ Мерч</option>
+                <option value="Книги">📚 Книги</option>
+                <option value="Одежда">👕 Одежда</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Цена до:</label>
+            <input type="range" id="priceFilter" min="0" max="6000" step="100" value="6000" oninput="updatePriceLabel(this.value)">
+            <span class="price-display"><span id="priceValue">6000</span> ₽</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="adminControls" class="admin-controls">
+            <h3 style="width:100%; margin:0 0 10px 0">Добавить новый товар</h3>
+            <input type="text" id="pName" placeholder="Название" style="flex:2; padding:10px; border-radius:8px; border:1px solid #ddd;">
+            <input type="number" id="pPrice" placeholder="Цена" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ddd;">
+            <select id="pCat" style="padding:10px; border-radius:8px;">
+                <option value="Еда">Еда</option>
+                <option value="Кружки">Кружки</option>
+                <option value="Мерч">Мерч</option>
+                <option value="Книги">Книги</option>
+                <option value="Одежда">Одежда</option>
+            </select>
+            <button onclick="addProduct()" style="background:var(--success); color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold;">Добавить</button>
+        </div>
+
+        <div class="products-grid" id="grid"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target == this) toggleModal(false)">
+    <div class="auth-card">
+        <h3>Авторизация</h3>
+        <input type="text" id="loginInput" style="width:100%; padding:12px; margin:8px 0; border:1px solid #ddd; border-radius:8px;" placeholder="Логин (admin/user)">
+        <input type="password" id="passInput" style="width:100%; padding:12px; margin:8px 0; border:1px solid #ddd; border-radius:8px;" placeholder="Пароль">
+        <button onclick="attemptLogin()" style="width:100%; background:var(--moomin-blue); color:white; border:none; padding:12px; border-radius:10px; cursor:pointer; margin-top:10px; font-weight:bold;">Войти</button>
+    </div>
+</div>
+
+<div id="userCart" class="cart-box">
+    <h4 style="margin:0 0 15px 0;">🛒 Ваша корзина</h4>
+    <div id="cartList" style="max-height:180px; overflow-y:auto; margin-bottom:15px;"></div>
+    <div style="border-top:2px solid var(--bg-light); padding-top:10px; display:flex; justify-content:space-between; font-weight:bold; font-size:18px;">
+        <span>Итого:</span>
+        <span><span id="totalSum">0</span> ₽</span>
+    </div>
+</div>
+
+<script>
+
+    let products = [
+        { id: 1, category: "Еда", name: "Little My Creamy Fudge", price: 450, img: "https://shop.moomin.com/cdn/shop/files/6416453033863_little_my_creamy_fudge_600x.jpg?v=1745917744" },
+        { id: 2, category: "Еда", name: "Moominmamma Peppermint Candy Bag 120g", price: 550, img: "https://shop.moomin.com/cdn/shop/products/c_252Fe_252Fe_252Fb_252Fceeb073e1fc7ec7b9518b81238d54cb5a97c0b95_6416453041448_peppermint_candy_3_aa075839-48fe-4249-b67c-97be29c035a4_600x.jpg?v=1745917371" },
+        { id: 3, category: "Еда", name: "Moomintroll Fruit Sweets 80g", price: 380, img: "https://shop.moomin.com/cdn/shop/products/f_252F6_252Ff_252Ff_252Ff6ffd0d647ea8c914cc6e62580bfc9c81e1873f8_6416453033832_fruit_sweets_moomintroll_600x.jpg?v=1745917439" },
+        { id: 4, category: "Еда", name: "Snorkmaiden Chocolate Biscuits 175g", price: 890, img: "https://shop.moomin.com/cdn/shop/files/eda9ac3af0cf289d8c63f1e17799637f463c9eed_6416453085251_moomin_chocolate_biscuits_a5914eb2-71bb-4a4b-9820-eac2c4c2e16e_600x.jpg?v=1745917519" },
+        { id: 5, category: "Кружки", name: "Moomin True to its Origins Sleep Well Mug 0,3L", price: 2100, img: "https://shop.moomin.com/cdn/shop/products/e_252Fd_252Fd_252F3_252Fedd3560d43414b7e0a57234271fbb3b1d59b83ea_6411801006834_true_to_its_origins_sleep_well_mug_5_52b66fa6-22e6-4393-83e7-133d9c0ccc72_600x.jpg?v=1745917307" },
+        { id: 6, category: "Кружки", name: "Moomin Ice Swimming Mug 0,3L", price: 2100, img: "https://shop.moomin.com/cdn/shop/files/1079656cMoominIceSwimmingMug0_3L6411801022841_600x.jpg?v=1760076781" },
+        { id: 7, category: "Кружки", name: "Moomin Friends Forever & Family Time Mugs Bundle", price: 3900, img: "https://shop.moomin.com/cdn/shop/files/Family_Friends_600x.jpg?v=1745917209" },
+        { id: 8, category: "Кружки", name: "Moomin Festive Moments Mug 0.3L", price: 2200, img: "https://shop.moomin.com/cdn/shop/files/1079546_Moomin_mug_0_3L_Festive_Moments_600x.jpg?v=1761825602" },
+        { id: 9, category: "Мерч", name: "Moomintroll Bean Bag Plush Toy 15cm", price: 1600, img: "https://shop.moomin.com/cdn/shop/products/c_252F3_252Fa_252F3_252Fc3a37fe7eb839127c27fcb0e41997d43d6075f79_35580502_600x.jpg?v=1745917465" },
+        { id: 10, category: "Мерч", name: "Moomintroll Charm", price: 950, img: "https://shop.moomin.com/cdn/shop/files/34de57b28bf45a97c48e5a285d4dc2ca37d42b81_moomin_5204aa27-8fb7-401b-a3dd-9ec694ee5ff5_600x.jpg?v=1745917453" },
+        { id: 11, category: "Мерч", name: "Moomin First Snow Rotary Candle Holder Silver 16cm", price: 2800, img: "https://shop.moomin.com/cdn/shop/files/ANS024S_MOOD_MoominFirstSnowRotaryCandleHolderSilver_600x.jpg?v=1754839771" },
+        { id: 12, category: "Мерч", name: "Glass Ornaments Bundle", price: 4200, img: "https://shop.moomin.com/cdn/shop/files/742-080-09bGlassOrnament8cm6416114972746_3ad1a243-28c4-4019-b08c-efb7307242f9_600x.jpg?v=1762261713" },
+        { id: 13, category: "Книги", name: "Moominmamma Jungle Wall Calendar 2026", price: 1800, img: "https://shop.moomin.com/cdn/shop/files/1b1cb766ffc3c0751b709b0d8949df4062f91ab4_10015119b_Moomin_Wall_Calendar_2026___Putinki6430066249183_600x.jpg?v=1744283416" },
+        { id: 14, category: "Книги", name: "Moomin Moments: Colouring Book", price: 1200, img: "https://shop.moomin.com/cdn/shop/files/9781035084784_MoominMoments_Macmillan_600x.jpg?v=1752610431" },
+        { id: 15, category: "Книги", name: "MOOMIN - Tove Jansson's Art & Pictures", price: 5400, img: "https://shop.moomin.com/cdn/shop/files/28bb9f0fc2bcc6e955313e5c127c33193743ed5e_9781529054118_tove_jansson_art_148fc32e-e82b-4773-b8db-97fa08c0fc2a_600x.jpg?v=1742465437" },
+        { id: 16, category: "Книги", name: "Moomin Trading Card Starter pack", price: 1100, img: "https://shop.moomin.com/cdn/shop/files/8b43a6786662330551e9bd26a80c69f8a180ce56_558353_2501Moomin_Collectible_Card_The_Wonderful_World_of_Moomin_Starter_pack___Lehtipiste80517_600x.jpg?v=1744703419" },
+        { id: 17, category: "Одежда", name: "Moomin Winter Heart Kids Pyjamas Red", price: 2600, img: "https://shop.moomin.com/cdn/shop/files/MoominWinterHeartPyjamasRed_5000x.jpg?v=1759484107" },
+        { id: 18, category: "Одежда", name: "Moomin Bustling Women Pyjamas Blue", price: 3800, img: "https://shop.moomin.com/cdn/shop/files/72590368_72590374_72590381_72590386_fiilis_1_5000x.jpg?v=1759817059" },
+        { id: 19, category: "Одежда", name: "Moomin Bustling Men Pyjamas Darkblue", price: 3800, img: "https://shop.moomin.com/cdn/shop/files/72590368_72590374_72590381_72590386_fiilis_1_a64fb2ba-f7ee-47bf-8acb-9bab1628c829_2048x.jpg?v=1759817092" },
+        { id: 20, category: "Одежда", name: "Moomin Camping Dress Yellow", price: 4500, img: "https://shop.moomin.com/cdn/shop/files/72588818aMoominCampingDressYellow-Martinex6416844152418_2048x.jpg?v=1753856077" }
+    ];
+
+    let cart = [];
+    let currentRole = 'guest';
+    let editingId = null;
+
+    function updatePriceLabel(val) { document.getElementById('priceValue').innerText = val; render(); }
+    function toggleModal(s) { document.getElementById('modal').style.display = s ? 'flex' : 'none'; }
+
+    function attemptLogin() {
+        const l = document.getElementById('loginInput').value;
+        const p = document.getElementById('passInput').value;
+        if(l === 'admin' && p === 'admin123') setRole('admin');
+        else if(l === 'user' && p === 'user123') setRole('user');
+        else alert('Неверные данные');
+    }
+
+    function setRole(role) {
+        currentRole = role;
+        toggleModal(false);
+        document.getElementById('headerAuth').innerHTML = `<button onclick="location.reload()" style="background:var(--error); color:white; border:none; padding:10px 20px; border-radius:20px; cursor:pointer; font-weight:bold;">Выход</button>`;
+        if(role === 'admin') document.getElementById('adminControls').style.display = 'flex';
+        if(role === 'user') document.getElementById('userCart').style.display = 'block';
+        render();
+    }
+
+    function render() {
+        const grid = document.getElementById('grid');
+        const activeCat = document.getElementById('catFilter').value;
+        const maxPrice = parseInt(document.getElementById('priceFilter').value);
+        grid.innerHTML = '';
+
+        products.filter(p => (activeCat === 'all' || p.category === activeCat) && p.price <= maxPrice)
+        .forEach(p => {
+            const isEditing = editingId === p.id;
+            let content = '';
+
+            if (isEditing) {
+                content = `
+                    <input type="text" id="editName${p.id}" class="edit-input" value="${p.name}">
+                    <input type="number" id="editPrice${p.id}" class="edit-input" value="${p.price}">
+                    <button class="btn-action" style="background:var(--success); color:white" onclick="saveEdit(${p.id})">✅ Ок</button>
+                    <button class="btn-action" style="background:#ccc;" onclick="cancelEdit()">Отмена</button>
+                `;
+            } else {
+                let btns = '';
+                if(currentRole === 'admin') {
+                    btns = `
+                        <button class="btn-action" style="background:var(--edit-orange); color:white" onclick="startEdit(${p.id})">Редактировать</button>
+                        <button class="btn-action" style="background:var(--error); color:white" onclick="del(${p.id})">Удалить</button>
+                    `;
+                }
+                if(currentRole === 'user') btns = `<button class="btn-action" style="background:var(--moomin-blue); color:white" onclick="addC(${p.id})">В корзину</button>`;
+                
+                content = `
+                    <h4 title="${p.name}">${p.name}</h4>
+                    <p style="font-weight:bold; font-size:18px; margin:0;">${p.price} ₽</p>
+                    ${btns}
+                `;
+            }
+
+            grid.innerHTML += `
+                <div class="product-card">
+                    <div>
+                        <div class="category-tag">${p.category}</div>
+                        <img src="${p.img}">
+                        ${content}
+                    </div>
+                </div>`;
+        });
+    }
+
+    function startEdit(id) { editingId = id; render(); }
+    function cancelEdit() { editingId = null; render(); }
+    function saveEdit(id) {
+        const p = products.find(x => x.id === id);
+        p.name = document.getElementById(`editName${id}`).value;
+        p.price = Number(document.getElementById(`editPrice${id}`).value);
+        editingId = null;
+        render();
+    }
+
+    function addProduct() {
+        const n = document.getElementById('pName').value;
+        const p = document.getElementById('pPrice').value;
+        const c = document.getElementById('pCat').value;
+        if(n && p) {
+            products.unshift({id: Date.now(), name: n, price: Number(p), category: c, img: "https://shop.moomin.com/cdn/shop/files/Family_Friends_600x.jpg"});
+            render();
+        }
+    }
+
+    function del(id) { products = products.filter(x => x.id !== id); render(); }
+
+    function addC(id) {
+        const item = products.find(x => x.id === id);
+        cart.push({...item, cartId: Math.random()});
+        updC();
+    }
+    function remC(cid) { cart = cart.filter(x => x.cartId !== cid); updC(); }
+    function updC() {
+        const list = document.getElementById('cartList');
+        list.innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px; background:#f5f5f5; padding:5px; border-radius:5px;"><span>${i.name}</span><span>${i.price}₽ <button onclick="remC(${i.cartId})" style="border:none; color:red; cursor:pointer;">✕</button></span></div>`).join('') || "Корзина пуста";
+        document.getElementById('totalSum').innerText = cart.reduce((s, i) => s + i.price, 0);
+    }
+
+    render();
+</script>
+</body>
+</html>
